@@ -1,0 +1,7 @@
+{
+  "name": "gc-project-02",
+  "version-string": "0.1.0",
+  "dependencies": [
+    "nlohmann-json"
+  ]
+}
