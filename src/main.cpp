@@ -1,6 +1,7 @@
 #include <SFML/Graphics.hpp>
 #include "ConfigManager.h"
 #include "Player.h"
+#include <eigen/Eigen/Dense>
 
 int main() {
 	// ´°¿Ú³õÊ¼»¯

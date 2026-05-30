@@ -24,6 +24,9 @@
     <ClCompile Include="src\main.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="src\Transformation.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="Configs\colors.json" />
@@ -34,6 +37,9 @@
       <Filter>头文件</Filter>
     </ClInclude>
     <ClInclude Include="include\Player.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="include\Transformation.h">
       <Filter>头文件</Filter>
     </ClInclude>
   </ItemGroup>
