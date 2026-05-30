@@ -50,7 +50,7 @@ std::optional<std::map<std::string, std::vector<int>>> LoadColorConfig(const std
 // 从colors.json中加载对应名称的颜色，并且转换为sf::Color 
 sf::Color LoadColor(const std::optional<std::map<std::string, std::vector<int>>>& colors,std::string colorname) {
 	std::vector<int> rgb = { 255,255,255 };
-	if (colors.has_value()) {
+	if (colors.has_value()) { // 必须先调用has_value()方法检查是否为空值，因为optional是C++17新增的容器，目的是维护容器返回的安全性(空值返回nullopt)
 		auto it = colors->find(colorname);
 		if (it != colors->end()) {
 			rgb = it->second;
@@ -60,6 +60,50 @@ sf::Color LoadColor(const std::optional<std::map<std::string, std::vector<int>>>
 	return sf::Color::White;
 }
 
+void Update(sf::Shape& shape,float delta) {
+	const float MOVE_SPEED = 100.0f;
+	const float RUN_SPEED = 100.0f;
+
+	sf::Vector2f direction(0.0f, 0.0f);
+
+	// 向上移动 (W / 上方向键 / PageUp)
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::W) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Up) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::PageUp)) {
+		direction.y -= 1.0f;
+	}
+
+	// 向下移动 (S / 下方向键 / PageDown)
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::S) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Down) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::PageDown)) {
+		direction.y += 1.0f;
+	}
+
+	// 向左移动 (A / 左方向键)
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left)) {
+		direction.x -= 1.0f;
+	}
+
+	// 向右移动 (D / 右方向键)
+	if (sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D) ||
+		sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right)) {
+		direction.x += 1.0f;
+	}
+	if (direction.x != 0.0f || direction.y != 0.0f) {
+		// 归一化处理
+		float length = std::sqrt(direction.x * direction.x + direction.y * direction.y);
+		direction.x /= length;
+		direction.y /= length;
+
+		float currentSpeed = MOVE_SPEED;
+		// TODO: 需要添加RUN_SPEED的逻辑
+
+		// 移动
+		shape.move({ direction.x * delta * currentSpeed,direction.y * delta * currentSpeed });
+	}
+}
 
 int main() {
 
@@ -84,11 +128,18 @@ int main() {
 	shape.setFillColor(shapeColor);
 	shape.setPosition({static_cast<float>(screenWidth / 2) ,float(screenHeight / 2) });
 
+	// 定义用来计算delta的时钟
+	sf::Clock clock;
+
 	// 窗口主循环
 	while (window.isOpen())
 	{
+		// 计算delta
+		float delta = clock.restart().asSeconds();
+
+
 		if (const auto event = window.pollEvent()) {
-			if (event->is<sf::Event::Closed>()) {
+			if (event->is<sf::Event::Closed>()) { // 简易写法，等价于if (event.type == sf::Event::Closed)
 				window.close();
 			}
 
@@ -99,9 +150,13 @@ int main() {
 				shape.setPosition({ resized->size.x / 2.0f - circleSize, resized->size.y / 2.0f - circleSize });
 			}
 		}
+
+		// 更新
+		Update(shape, delta);
+
 		window.clear(bgColor);
 		window.draw(shape);
 		window.display();
 	}
-
+	return EXIT_SUCCESS;
 }
